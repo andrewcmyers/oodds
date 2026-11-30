@@ -17,8 +17,8 @@ to have a model of how computers really work.
 The computer memory is actually a big grid in which a bit is stored at every
 intersection. But the hardware itself offers a more abstract view of memory as
 a big array. The memory can be accessed using <em class=term>memory addresses</em> that
-start at 0 and go up to some large number (usually 2<sup>32</sup> or
-2<sup>64</sup>, depending on whether the computer is 32-bit or 64-bit).
+start at 0 and go up to some large number (usually \(2^{32}\) or
+\(2^{64}\), depending on whether the computer is 32-bit or 64-bit).
 Each address names a group of 8 bits (a <em class=term>byte</em>). However, usually
 computer memories give back multiple bytes at once. When given an address
 divisible by four, the computer memory can read the four bytes beginning
@@ -90,27 +90,67 @@ ambiguity.)
 </p>
 <p>
 In base 10, a number of <span class=m>n</span> digits can represent any number from 0 up to but not including
-the number 10<sup><span class=m>n</span></sup>. For example, in three decimal digits we can
+the number \(10^n\). For example, in three decimal digits we can
 represent any number between 0 and \( 999 = 10^3 - 1\).  Similarly, <span class=m>n</span> binary digits can
-represent any number from 0 up to 2<sup>n</sup>-1. Therefore, a byte containing
-8 bits could represent any number between 0 and 255, since 2<sup>8</sup> = 256. The Java <code>char</code>
-type is a 16-bit number, so it can have any value between 0 and 2<sup>16</sup>-1 = 65535. A 32-bit word
-can represent any number between 0 and 2<sup>32</sup>-1 = 4294967295.
-</p>
-<p>That may sound good enough for most uses, but what about negative numbers? To handle them, we
-need a way to represent the sign of a number.
+represent any number from 0 up to \(2^n-1\). Therefore, a byte containing
+8 bits could represent any number between 0 and 255, since \(2^{8}\) = 256. The Java <code>char</code>
+type is a 16-bit number, so it can have any value between 0 and \(2^{16}-1\) = 65535. A 32-bit word
+can represent any number between 0 and \(2^{32}-1\) = 4294967295.
 </p>
 
 <div class="figure">
-<img src="integral.png" alt="integral types" />
+<canvas id="integral-types" style="width: 380px; height: 110px"><span aria-hidden=true>Sizes of Java integral types</span></canvas>
+<script class=graphics>
+with (new CFigure("integral-types")) {
+    // A row of n byte-sized cells with a double-headed arrow above giving
+    // the size in bits, and a type name (and optional range) to the left.
+    function intType(name, range, n) {
+        const cells = group(...Array.from({length: n}, () => square().setW(18).setLineWidth(1)))
+                        .align("abut", "TB")
+        const p0 = point(), p1 = point()
+        const dim = arrow(p0, p1).setStartArrow("arrow").setArrowSize(6)
+        equal(p0.x(), cells.x0())
+        equal(p1.x(), cells.x1())
+        equal(p0.y(), minus(cells.y0(), 9))
+        equal(p1.y(), p0.y())
+        const tl = line(cells.ul(), cells.ul().toTop(14)).setLineWidth(0.5),
+              tr = line(cells.ur(), cells.ur().toTop(14)).setLineWidth(0.5)
+        const bits = label(String(8 * n)).setFontSize(10)
+        align("center", "none", bits, cells)
+        equal(bits.y1(), minus(p0.y(), 1))
+        const nm = label(name).setFontName("monospace")
+        const desc = range ? group(nm, vspace(3), label(range).setFontSize(11))
+                               .align("right", "abut")
+                           : nm
+        align("abut", "center", desc, hspace(6), cells)
+        return {cells, all: group(cells, dim, tl, tr, bits, desc)}
+    }
+    const cs = intType("char, short", null, 2),
+          lg = intType("long", text("−2", superscript("63"), "..2", superscript("63"), "−1"), 8),
+          by = intType("byte", "−128..127", 1),
+          it = intType("int", text("−2", superscript("31"), "..2", superscript("31"), "−1"), 4)
+    const m = margin()
+    align("right", "none", cs.cells, by.cells)
+    align("left", "none", lg.all, it.all)
+    equal(lg.all.x0(), plus(cs.cells.x1(), 30))
+    align("none", "center", cs.cells, it.cells)
+    align("none", "center", by.cells, lg.cells)
+    equal(by.cells.y0(), plus(cs.cells.y1(), 40))
+    align("left", "none", group(cs.all, by.all), m)
+    align("none", "top", group(cs.all, lg.all), m)
+}
+</script>
+<br>
+	Signed: <code>int</code> (32 bits), <code>short</code> (16 bits), <code>long</code> (64 bits), <code>byte</code> (8 bits)<br>
+	Unsigned: <code>char</code> (16 bits, 0&ndash;65535)<br><br>
+        <p class=caption>Integral types</p>
 </div>
-    <ol>
-	<li>Signed: <code>int</code> (32 bits), <code>short</code> (16 bits), <code>long</code> (64 bits), <code>byte</code> (8 bits)</li>
-	<li>Unsigned: <code>char</code> (16 bits, 0&ndash;65535)</li>
-    </ol>
 
-    <p><em class=term>Two's complement representation</em>: in a signed n-bit representation, the most
-    significant bit stands for -2<sup>n-1</sup> instead of 2<sup>n&minus;1</sup>,
+<p>That may sound good enough for most uses, but what about negative numbers? To handle them, we
+need a way to represent the sign of a number.
+</p>
+    <p><em class=term>Two's complement representation</em>: in a signed \(n\)-bit representation, the most
+    significant bit stands for \(-2^{n-1}\) instead of \(2^{n-1}\),
     which would be its value in the unsigned representation we have been discussing above.
     For Java's type <code>byte</code>, the bits 01111111 represent 127 but 10000000 is &minus;128.
     </p>
@@ -135,8 +175,8 @@ need a way to represent the sign of a number.
     In effect, going from an unsigned representation to a two's-complement
     signed representation takes the upper half of the representable numbers and
     makes them wrap around to become negative numbers. This works because
-    numeric computations are done modulo 2<sup>n</sup>, and 128 and &minus;128
-    are the same number modulo 2<sup>8</sup>. By the properties of modular arithmetic,
+    numeric computations are done modulo \(2^{n}\), and 128 and &minus;128
+    are the same number modulo \(2^8\). By the properties of modular arithmetic,
     the addition, subtraction, and multiplication operators can be implemented
     exactly the same way for signed and unsigned numbers in the two's-complement
     representation.
@@ -210,8 +250,8 @@ of the bits in the number. Perhaps surprisingly, this operator is
 closely related to negation. If <code>-x</code> is representable,       
 then <code>-x</code> is equal to <code>~x + 1</code>.  We can see       
 why this works by considering that we can also flip all the bits in     
-<code>x</code> by subtracting it from -1, which, after all, is just a   
-sequence of 1 bits. Therefore, <code>~x</code> = <code>-1 - x</code>.   
+<code>x</code> by subtracting it from \(-1\), which, after all, is just a   
+sequence of 1-bits. Therefore, <code>~x</code> = <code>-1 - x</code>.   
 Adding 1 to both sides, we get <code>~x + 1</code> = <code>-x</code>.   
 </p>                                                                    
 <p>It is interesting to see how powers of two and negated powers of
@@ -344,7 +384,7 @@ We have been drawing object diagrams that include pointers, which might have
 been a little mysterious. However, the representation of pointers is quite
 straightforward: a pointer is represented just like the (unsigned) number that is
 the memory address of the memory location it points to. Since modern computers
-have addresses up to 2<sup>64</sup>&minus;1, the representation of a pointer takes up
+have addresses up to \(2^{64}-1\), the representation of a pointer takes up
 64 bits, or two 32-bit words.
 </p>
 
@@ -540,7 +580,7 @@ Thus, if we want to represent the number 1, we choose \(s=0\), \(exp=0\), and \(
 To represent numbers outside the interval [1,2), an exponent is needed. To
 represent 2, we use \(s = 0\), exp = \(1\), \(m=0000\dots\), since \(1·2^1 = 2\).
 To represent 3, we choose \(s=0\), \(exp=1\), \(m=10000\dots\), since
-1.1 in base 2 represents 3/2, and 3/2·2<sup>1</sup> = 3. And so on.
+1.1 in base 2 represents 3/2, and \(3/2·2^1 = 3\). And so on.
 </p>
 <p>
 The exponent is stored with a <em class=term>bias</em> of 127; that is, the <em
@@ -565,9 +605,9 @@ In the subnormal representation, some or many of the significand bits are zero,
 so the relative precision of the number is reduced.</p>
 
 <p>The largest number representable using <code>float</code> is
-<code>Float.MAX_VALUE</code>, which is about 3.0·10<sup>38</sup>. And the smallest positive
-number representable with full precision is about 10<sup>&minus;38</sup>. Using subnormals,
-it is possible to represent smaller positive numbers down to about 10<sup>&minus;45</sup>.
+<code>Float.MAX_VALUE</code>, which is about \(3.0·10^{38}\). And the smallest positive
+number representable with full precision is about \(10^{-38}\). Using subnormals,
+it is possible to represent smaller positive numbers down to about \(10^{&minus;45}\).
 </p>
 <p>A biased exponent of 255 (all 1's in binary) is not used to represent
 ordinary numbers. Instead, it is used to represent various other kinds of
