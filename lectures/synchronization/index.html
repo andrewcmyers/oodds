@@ -622,9 +622,10 @@ works for the computations being performed.
 The ordering does not need to be a total ordering; it is allowed for two locks to
 have no ordering with respect to each other.
 What is crucial is that the ordering
-have no cycles. 
+have no cycles; that is, the
+locks must form a directed acyclic graph.
 However, two locks that are not ordered with respect to each other cannot
-be held at the same time.
+be held at the same time. Therefore, all the locks acquired by a thread must lie along a path through the acyclic graph.
 </p>
 <p>
 In the example above, we might choose a lock ordering in which <code>a &lt; b</code>.
