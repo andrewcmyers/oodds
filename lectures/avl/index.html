@@ -19,17 +19,18 @@ and right subtrees differ by at most one.
 <p>
 Let \(h(t)\) be the height of the subtree rooted at node \(t\) (where an empty tree
 is considered to have height \(&minus;1\) and a tree consisting of a single node is
-considered to have height \(0\)). The <em class=term>balance factor</em> or <em class=term>imbalance</em> of
+considered to have height \(0\)). The <em class=term>imbalance</em> (or, traditionally, <em class=term>balance factor</em>)  of
 a node \(t\) is defined to be the difference between the heights of its two subtrees:
 <div class=equation>
-\[ BF(t) = h(t.\texttt{left}) &minus; h(t.\texttt{right}) \]
+\( \def\BF(#1){I(#1)} \)
+\[ \BF(t) = h(t.\texttt{left}) &minus; h(t.\texttt{right}) \]
 </div>
 
 The AVL invariant states that for all nodes \(t\) in the tree, the absolute value
-of the balance factor is at most 1:
+of the imbalance is at most 1:
 </p>
 <div class=equation>
-\[|BF(t)| ≤ 1\]
+\[|\BF(t)| ≤ 1\]
 </div>
 
 <div class=exercise>
@@ -69,7 +70,7 @@ with (fig1) {
 </div>
 <p class=answer>
 The tree that violates the AVL invariant is (c), because its left subtree has height \(1\) and its
-right subtree has height \(-1\), so its balance factor is \(2\).
+right subtree has height \(-1\), so its imbalance is \(2\).
 </p>
 </div>
 
@@ -548,10 +549,10 @@ The symmetrical RR and RL cases
 <h2>An optimization</h2>
 <p>
 It is not really necessary to store the height of each node at the node.
-Instead, we can store just the balance factor of the node: –1, 0, or 1.  Since
+Instead, we can store just the imbalance of the node: –1, 0, or 1.  Since
 there are only three possibilities, only two bits of space are needed at each
-node, and the balance factor only needs to be updated when it changes.  For
-example, when inserting a node, the only nodes whose balance factor changes are
+node, and the imbalance only needs to be updated when it changes.  For
+example, when inserting a node, the only nodes whose imbalance changes are
 those on the path from the leaf up to the first unbalanced node (or the root)
 and those involved in whatever tree rotations are performed.
 </p>
@@ -863,7 +864,9 @@ to 1, 2, or 3 nodes in the corresponding red–black tree.
 <li>Every node except the root has at least \(\lceil N/2\rceil\) children, which ensures the tree height
  is \(O(\log n)\) in the number of elements \(n\). Taking \(N\) into account,
  the height is \(O(\log n)/O(\log N)\).
-<li>Therefore, if \(N\) is large (in the hundreds, say), relatively few edges are followed to reach any given leaf.
+<li>Therefore, if \(N\) is large (in the hundreds, say), relatively few edges are followed to reach any given leaf. For in-memory B-trees,
+a maximum branching factor in the range of 16–32 seems to give the best performance, although it depends on the mix of operations. Inserts
+are faster when the branching factor is low; lookups are faster when the branching factor is high.
 <li>However, B-trees are characterized by complex logic with tricky corner cases.
 <li>They are used frequently in databases and file systems where indirections are especially expensive. There are many variations on B-trees.
 </ul>
